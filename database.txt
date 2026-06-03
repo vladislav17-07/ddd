@@ -1,0 +1,84 @@
+DROP DATABASE IF EXISTS shoes;
+CREATE DATABASE shoes CHARACTER SET utf8mb4;
+USE shoes;
+
+CREATE TABLE role (id INT PRIMARY KEY AUTO_INCREMENT, name VARCHAR(50) NOT NULL);
+CREATE TABLE category (id INT PRIMARY KEY AUTO_INCREMENT, name VARCHAR(50) NOT NULL);
+CREATE TABLE manufacturer (id INT PRIMARY KEY AUTO_INCREMENT, name VARCHAR(50) NOT NULL);
+CREATE TABLE supplier (id INT PRIMARY KEY AUTO_INCREMENT, name VARCHAR(50) NOT NULL);
+CREATE TABLE status (id INT PRIMARY KEY AUTO_INCREMENT, name VARCHAR(30) NOT NULL);
+CREATE TABLE pickup (id INT PRIMARY KEY AUTO_INCREMENT, address VARCHAR(150) NOT NULL);
+
+CREATE TABLE users (
+  id INT PRIMARY KEY AUTO_INCREMENT,
+  fio VARCHAR(100) NOT NULL,
+  login VARCHAR(60) NOT NULL UNIQUE,
+  password VARCHAR(60) NOT NULL,
+  role_id INT NOT NULL,
+  FOREIGN KEY (role_id) REFERENCES role(id)
+);
+CREATE TABLE product (
+  id INT PRIMARY KEY AUTO_INCREMENT,
+  article VARCHAR(20) NOT NULL UNIQUE,
+  name VARCHAR(100) NOT NULL,
+  description VARCHAR(255),
+  price DECIMAL(10,2) NOT NULL,
+  discount INT NOT NULL DEFAULT 0,
+  quantity INT NOT NULL DEFAULT 0,
+  unit VARCHAR(20) NOT NULL,
+  photo VARCHAR(100),
+  category_id INT NOT NULL,
+  manufacturer_id INT NOT NULL,
+  supplier_id INT NOT NULL,
+  FOREIGN KEY (category_id) REFERENCES category(id),
+  FOREIGN KEY (manufacturer_id) REFERENCES manufacturer(id),
+  FOREIGN KEY (supplier_id) REFERENCES supplier(id)
+);
+CREATE TABLE orders (
+  id INT PRIMARY KEY AUTO_INCREMENT,
+  status_id INT NOT NULL,
+  pickup_id INT NOT NULL,
+  user_id INT NOT NULL,
+  code VARCHAR(10),
+  order_date DATE,
+  delivery_date DATE,
+  FOREIGN KEY (status_id) REFERENCES status(id),
+  FOREIGN KEY (pickup_id) REFERENCES pickup(id),
+  FOREIGN KEY (user_id)   REFERENCES users(id)
+);
+CREATE TABLE order_item (
+  order_id INT NOT NULL,
+  product_id INT NOT NULL,
+  quantity INT NOT NULL,
+  PRIMARY KEY (order_id, product_id),
+  FOREIGN KEY (order_id)   REFERENCES orders(id),
+  FOREIGN KEY (product_id) REFERENCES product(id)
+);
+
+
+INSERT INTO role(name) VALUES ('Администратор'), ('Менеджер'), ('Авторизированный клиент');
+
+
+INSERT INTO category(name) VALUES ('Женская обувь'), ('Мужская обувь');
+
+
+INSERT INTO manufacturer(name) VALUES ('Kari');
+
+INSERT INTO supplier(name) VALUES ('Kari');
+
+INSERT INTO status(name) VALUES ('Новый'), ('Завершен');
+
+INSERT INTO pickup(address) VALUES ('г. Москва, ул. Ленина, д. 1');
+
+INSERT INTO users(fio, login, password, role_id) VALUES
+  ('Иванов Иван Иванович',      'admin',   'admin',   1),
+  ('Петров Пётр Петрович',      'manager', 'manager', 2),
+  ('Сидоров Сидор Сидорович',   'client',  'client',  3);
+
+INSERT INTO product(article, name, description, price, discount, quantity, unit, photo, category_id, manufacturer_id, supplier_id) VALUES
+  ('A001', 'Ботинки', 'Демисезонные кожаные ботинки', 4990.00, 10, 5, 'шт.', '', 1, 1, 1);
+
+INSERT INTO orders(status_id, pickup_id, user_id, code, order_date, delivery_date) VALUES
+  (1, 1, 3, '1234', '2026-01-15', '2026-01-20');
+
+INSERT INTO order_item(order_id, product_id, quantity) VALUES (1, 1, 1);
